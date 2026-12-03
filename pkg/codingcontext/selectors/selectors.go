@@ -118,8 +118,23 @@ func toStringSlice(v any) []string {
 	}
 }
 
+func matchesSelectorValue(key string, values map[string]bool, value string) bool {
+	if key != "languages" {
+		return values[value]
+	}
+
+	for candidate, enabled := range values {
+		if enabled && strings.EqualFold(candidate, value) {
+			return true
+		}
+	}
+
+	return false
+}
+
 // MatchesIncludes returns whether the frontmatter matches all include selectors,
 // along with a human-readable reason explaining the result.
+// Language values are matched case-insensitively; other selector values require an exact match.
 // If a key doesn't exist in frontmatter, it's allowed when includeByDefault is true (the default).
 // When includeByDefault is false, rules/skills that produce no explicit selector match are excluded.
 // Multiple values for the same key use OR logic (matches if frontmatter value is in the inner map).
@@ -153,7 +168,7 @@ func (s *Selectors) MatchesIncludes(frontmatter markdown.BaseFrontMatter, includ
 
 		matched := false
 		for _, fmStr := range fmStrings {
-			if values[fmStr] {
+			if matchesSelectorValue(key, values, fmStr) {
 				matchedSelectors = append(matchedSelectors, fmt.Sprintf("%s=%s", key, fmStr))
 				matched = true
 

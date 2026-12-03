@@ -31,7 +31,7 @@ coding-context -s stage=testing implement-feature
 
 This includes only rules with BOTH `languages: [ go ]` AND `stage: testing`.
 
-**Note:** Language values should be lowercase (e.g., `go`, `python`, `javascript`).
+**Note:** Values for `languages` match case-insensitively: `Go`, `GO`, and `go` are equivalent. Other selector values remain case-sensitive.
 
 ## Selecting Tasks
 
@@ -270,7 +270,7 @@ The frontmatter controls which rules are selected but does not appear in the out
 **Important limitations:**
 - Only top-level frontmatter fields can be matched
 - Nested fields (e.g., `metadata.version`) are NOT supported
-- Selector values must match exactly (case-sensitive)
+- Selector values must match exactly (case-sensitive), except `languages` values, which ignore case
 
 ## Examples with Rules
 
@@ -319,13 +319,13 @@ coding-context -s languages=go fix-bug 2>&1 | grep -i token
 2. **Be specific when needed**: Use multiple selectors for fine-grained control
 3. **Document your selectors**: Note which selectors rules support
 4. **Test your selectors**: Verify the expected rules are included
-5. **Use language names correctly**: Follow GitHub Linguist capitalization
+5. **Use consistent language names**: Capitalization is ignored for `languages` values
 
 ## Troubleshooting
 
 **No rules included:**
 - Check frontmatter spelling and capitalization
-- Verify selectors match rule frontmatter exactly
+- Verify selectors match rule frontmatter exactly; `languages` values ignore case
 - Remember: All selectors must match (AND logic)
 
 **Wrong rules included:**

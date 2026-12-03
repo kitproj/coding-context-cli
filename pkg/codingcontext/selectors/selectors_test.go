@@ -232,6 +232,50 @@ func TestSelectorMap_MatchesIncludes(t *testing.T) {
 	}
 }
 
+func TestSelectorMap_MatchesIncludes_LanguageCase(t *testing.T) {
+	t.Parallel()
+
+	tests := []matchesIncludesCase{
+		{name: "GitHub capitalization", selectors: []string{"languages=Go"},
+			frontmatter: fm(map[string]any{"languages": "go"}), wantMatch: true},
+		{name: "uppercase selector", selectors: []string{"languages=GO"},
+			frontmatter: fm(map[string]any{"languages": "Go"}), wantMatch: true},
+		{name: "uppercase rule", selectors: []string{"languages=go"},
+			frontmatter: fm(map[string]any{"languages": "GO"}), wantMatch: true},
+		{name: "YAML array", selectors: []string{"languages=GO"},
+			frontmatter: fm(map[string]any{"languages": []any{"java", "go"}}), wantMatch: true},
+		{name: "string array", selectors: []string{"languages=go"},
+			frontmatter: fm(map[string]any{"languages": []string{"Java", "GO"}}), wantMatch: true},
+		{name: "multiple available languages", selectors: []string{"languages=Java", "languages=PyThOn", "languages=Go"},
+			frontmatter: fm(map[string]any{"languages": []any{"rust", "python"}}), wantMatch: true},
+		{name: "different language", selectors: []string{"languages=Go"},
+			frontmatter: fm(map[string]any{"languages": []any{"java", "python"}}), wantMatch: false},
+		{name: "partial name", selectors: []string{"languages=JavaScript"},
+			frontmatter: fm(map[string]any{"languages": "java"}), wantMatch: false},
+		{name: "disabled language value", frontmatter: fm(map[string]any{"languages": "go"}), wantMatch: false,
+			setupSelectors: func(s Selectors) {
+				s["languages"] = map[string]bool{"Go": false}
+			}},
+		{name: "empty language selection", selectors: []string{"languages="},
+			frontmatter: fm(map[string]any{"languages": "go"}), wantMatch: false},
+		{name: "exclude unmatched policy", selectors: []string{"languages=Go"},
+			frontmatter: fm(map[string]any{"languages": "go"}), excludeUnmatched: true, wantMatch: true},
+		{name: "tool remains case sensitive", selectors: []string{"tool=Git"},
+			frontmatter: fm(map[string]any{"tool": "git"}), wantMatch: false},
+		{name: "namespace remains case sensitive", selectors: []string{"namespace=Team"},
+			frontmatter: fm(map[string]any{"namespace": "team"}), wantMatch: false},
+		{name: "language match does not override another mismatch", selectors: []string{"languages=Go", "env=Prod"},
+			frontmatter: fm(map[string]any{"languages": "go", "env": "prod"}), wantMatch: false},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			t.Parallel()
+			runMatchesIncludes(t, tt)
+		})
+	}
+}
+
 func TestSelectorMap_String(t *testing.T) {
 	t.Parallel()
 
